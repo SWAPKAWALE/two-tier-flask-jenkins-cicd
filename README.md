@@ -1,534 +1,240 @@
-\# Jenkins CI/CD Pipeline for a Two-Tier Flask Application
+# Jenkins CI/CD Pipeline for a Two-Tier Flask Application
 
+A containerized two-tier web application built with Flask and MySQL. Docker Compose manages the application and database services, while Jenkins automates testing, image building, deployment, and post-deployment health validation.
 
+> This project currently runs entirely in a local Docker environment and does not require an AWS account.
 
-A containerized two-tier web application built with Flask and MySQL. The project uses Docker Compose for local orchestration and Jenkins Pipeline as Code for automated testing, image building, deployment, and post-deployment health validation.
+## Project Overview
 
+The application allows users to submit messages through a Flask web interface and stores them persistently in MySQL.
 
+The project demonstrates:
 
-> This project currently runs entirely on a local Docker environment and does not require an AWS account.
+- Two-tier application architecture
+- Docker Compose multi-container orchestration
+- Multi-stage Docker builds
+- Automated testing with pytest
+- Jenkins Pipeline as Code
+- Application and database health checks
+- Persistent MySQL storage
+- Environment-based configuration
+- Non-root application container execution
+- Post-deployment smoke testing
 
+## Technology Stack
 
+| Category | Technology |
+|---|---|
+| Application | Python, Flask, Gunicorn |
+| Database | MySQL 8.4 |
+| Testing | pytest |
+| Containers | Docker, Docker Compose |
+| CI/CD | Jenkins |
+| Source Control | Git and GitHub |
 
-\## Project Overview
-
-
-
-The application allows users to submit messages through a Flask web interface. Messages are stored persistently in a MySQL database.
-
-
-
-The repository demonstrates:
-
-
-
-\* A two-tier application architecture
-
-\* Multi-container orchestration with Docker Compose
-
-\* A multi-stage Docker build
-
-\* Automated Python unit testing with pytest
-
-\* Jenkins Pipeline as Code
-
-\* Container and database health checks
-
-\* Persistent MySQL storage
-
-\* Environment-based configuration
-
-\* Non-root application container execution
-
-\* Post-deployment smoke testing
-
-
-
-\## Technology Stack
-
-
-
-| Category       | Technology              |
-
-| -------------- | ----------------------- |
-
-| Application    | Python, Flask, Gunicorn |
-
-| Database       | MySQL 8.4               |
-
-| Testing        | pytest                  |
-
-| Containers     | Docker, Docker Compose  |
-
-| CI/CD          | Jenkins                 |
-
-| Source Control | Git and GitHub          |
-
-
-
-\## Architecture
-
-
+## Architecture
 
 ```mermaid
-
 flowchart LR
+    Developer[Developer] --> GitHub[GitHub Repository]
+    GitHub --> Jenkins[Jenkins Pipeline]
+    Jenkins --> Tests[Run Unit Tests]
+    Tests --> Build[Build Docker Image]
+    Build --> Deploy[Docker Compose Deployment]
+    Deploy --> Smoke[Application Smoke Test]
 
-&#x20;   Developer\[Developer] --> GitHub\[GitHub Repository]
-
-&#x20;   GitHub --> Jenkins\[Jenkins Pipeline]
-
-
-
-&#x20;   Jenkins --> Tests\[Run Unit Tests]
-
-&#x20;   Tests --> Build\[Build Docker Image]
-
-&#x20;   Build --> Deploy\[Docker Compose Deployment]
-
-&#x20;   Deploy --> Smoke\[Application Smoke Test]
-
-
-
-&#x20;   User\[Web Browser] --> Flask\[Flask Container]
-
-&#x20;   Flask --> MySQL\[MySQL Container]
-
-&#x20;   MySQL --> Volume\[(Persistent Docker Volume)]
-
+    User[Web Browser] --> Flask[Flask Container]
+    Flask --> MySQL[MySQL Container]
+    MySQL --> Volume[(Persistent Docker Volume)]
 ```
 
+## CI/CD Workflow
 
+The `Jenkinsfile` defines these stages:
 
-\## CI/CD Workflow
+1. **Checkout** — Retrieves source code from GitHub.
+2. **Unit Tests** — Builds the Docker test stage and runs six pytest tests.
+3. **Validate Compose** — Validates the Docker Compose configuration.
+4. **Build Application** — Builds the production application image.
+5. **Deploy** — Starts the Flask and MySQL services.
+6. **Smoke Test** — Calls the health endpoint and verifies deployment status.
 
+If the pipeline fails, Jenkins collects container status and recent logs for troubleshooting.
 
-
-The included `Jenkinsfile` defines the following stages:
-
-
-
-1\. \*\*Checkout\*\* – Retrieves the source code from Git.
-
-2\. \*\*Unit Tests\*\* – Builds the Docker test stage and runs six pytest tests.
-
-3\. \*\*Validate Compose\*\* – Validates the Docker Compose configuration.
-
-4\. \*\*Build Application\*\* – Builds the production application image.
-
-5\. \*\*Deploy\*\* – Starts the Flask and MySQL services.
-
-6\. \*\*Smoke Test\*\* – Calls the application health endpoint and verifies deployment status.
-
-
-
-If the pipeline fails, Jenkins collects the container status and recent logs for troubleshooting.
-
-
-
-\## Repository Structure
-
-
+## Repository Structure
 
 ```text
-
 two-tier-flask-jenkins-cicd/
-
 ├── templates/
-
 │   └── index.html
-
 ├── tests/
-
-│   └── test\_app.py
-
+│   └── test_app.py
 ├── .dockerignore
-
 ├── .env.example
-
 ├── .gitattributes
-
 ├── .gitignore
-
 ├── app.py
-
 ├── compose.yaml
-
 ├── Dockerfile
-
 ├── entrypoint.sh
-
 ├── Jenkinsfile
-
 ├── requirements-dev.txt
-
 ├── requirements.txt
-
 └── README.md
-
 ```
 
+## Application Features
 
+- Submit and store messages
+- Retrieve stored messages from MySQL
+- Preserve data using a named Docker volume
+- Validate empty and oversized messages
+- Report application and database status through `/health`
+- Wait for MySQL before starting Flask
+- Run the application with Gunicorn
 
-\## Application Features
+## Prerequisites
 
+- Git
+- Docker Desktop
+- Python 3.10 or later for optional local testing
+- Jenkins for pipeline execution
 
+## Environment Configuration
 
-\* Submit and store messages
-
-\* Retrieve stored messages from MySQL
-
-\* Preserve database data using a named Docker volume
-
-\* Validate empty and oversized messages
-
-\* Report application and database status through `/health`
-
-\* Wait for MySQL before starting the Flask application
-
-\* Run Flask with Gunicorn instead of the development server
-
-
-
-\## Prerequisites
-
-
-
-Install the following software:
-
-
-
-\* Git
-
-\* Docker Desktop
-
-\* Python 3.10 or later for optional local testing
-
-\* Jenkins for pipeline execution
-
-
-
-\## Environment Configuration
-
-
-
-Create a local environment file from the example:
-
-
-
-\### Windows Command Prompt
-
-
+Create a local environment file:
 
 ```cmd
-
 copy .env.example .env
-
 ```
 
-
-
-\### PowerShell
-
-
-
-```powershell
-
-Copy-Item .env.example .env
-
-```
-
-
-
-Update the placeholder passwords inside `.env`.
-
-
+Update the placeholder passwords in `.env`.
 
 The real `.env` file is excluded from Git and must never be committed.
 
+## Run Locally
 
-
-\## Run the Application Locally
-
-
-
-Build and start both containers:
-
-
+Build and start both services:
 
 ```bash
-
 docker compose up -d --build --wait --wait-timeout 120
-
 ```
 
-
-
-Check their status:
-
-
+Check service status:
 
 ```bash
-
 docker compose ps
-
 ```
-
-
 
 Open the application:
 
-
-
 ```text
-
 http://localhost:5000
-
 ```
 
-
-
-\## Health Check
-
-
-
-Test the application and database connection:
-
-
+## Health Check
 
 ```bash
-
 curl http://localhost:5000/health
-
 ```
-
-
 
 Expected response:
 
-
-
 ```json
-
 {
-
-&#x20; "application": "running",
-
-&#x20; "database": "connected",
-
-&#x20; "status": "healthy"
-
+  "application": "running",
+  "database": "connected",
+  "status": "healthy"
 }
-
 ```
 
-
-
-\## Run Automated Tests
-
-
+## Run Automated Tests
 
 Build the Docker test stage:
 
-
-
 ```bash
-
 docker build --target test -t two-tier-flask-tests:local .
-
 ```
-
-
 
 Run the test container:
 
-
-
 ```bash
-
 docker run --rm two-tier-flask-tests:local
-
 ```
-
-
 
 Expected result:
 
-
-
 ```text
-
 6 passed
-
 ```
-
-
 
 The tests cover:
 
+- Healthy application response
+- Unavailable database response
+- Empty message validation
+- Maximum message length validation
+- Successful database insertion
+- Displaying stored messages
 
+## Verify Database Persistence
 
-\* Healthy application response
-
-\* Unavailable database response
-
-\* Empty message validation
-
-\* Maximum message length validation
-
-\* Successful database insert
-
-\* Displaying stored messages
-
-
-
-\## Verify Database Persistence
-
-
-
-Add a message through the application and restart the services:
-
-
+Add a message through the application, then restart the services:
 
 ```bash
-
 docker compose down
-
 docker compose up -d --build --wait --wait-timeout 120
-
 ```
 
+The saved message remains available because MySQL uses a persistent named volume.
 
-
-The saved message should remain available because MySQL uses a persistent named volume.
-
-
-
-To intentionally remove all stored database data:
-
-
+To intentionally remove all database data:
 
 ```bash
-
 docker compose down --volumes
-
 ```
 
-
-
-\## Jenkins Credentials
-
-
-
-Before executing the pipeline, add two Jenkins secret-text credentials:
-
-
-
-| Credential ID               | Purpose                         |
-
-| --------------------------- | ------------------------------- |
-
-| `flask-mysql-password`      | MySQL application-user password |
-
-| `flask-mysql-root-password` | MySQL root password             |
-
-
-
-Passwords are injected into the pipeline at runtime and are not stored in the repository.
-
-
-
-\## Project Status
-
-
-
-\* \[x] Flask and MySQL application
-
-\* \[x] Docker Compose orchestration
-
-\* \[x] Persistent database storage
-
-\* \[x] Application and database health checks
-
-\* \[x] Multi-stage Dockerfile
-
-\* \[x] Six automated pytest tests
-
-\* \[x] Jenkins pipeline definition
-
-\* \[ ] Execute and verify the pipeline in local Jenkins
-
-\* \[ ] Configure GitHub integration
-
-\* \[ ] Add final Jenkins and application screenshots
-
-
-
-\## Screenshots
-
-
-
-Final screenshots will be added after the Jenkins pipeline has been executed successfully.
-
-
-
-Planned evidence:
-
-
-
-1\. Running Flask application
-
-2\. Stored message after container restart
-
-3\. Healthy Docker containers
-
-4\. Successful Jenkins stage view
-
-5\. Jenkins unit-test output
-
-6\. Deployment health-check output
-
-
-
-\## Security Practices
-
-
-
-\* Secrets are stored outside source control.
-
-\* MySQL is not published to the host network.
-
-\* The application container runs as a non-root user.
-
-\* Production traffic is served through Gunicorn.
-
-\* Input is validated before database insertion.
-
-\* SQL values are passed using parameterized queries.
-
-\* Jenkins credentials are injected at runtime.
-
-\* Container health checks verify service availability.
-
-
-
-\## Future Improvements
-
-
-
-\* Add static code analysis and dependency scanning
-
-\* Add Docker image vulnerability scanning
-
-\* Publish versioned images to a container registry
-
-\* Add a reverse proxy and HTTPS
-
-\* Deploy to a remote Linux server
-
-\* Add automated rollback support
-
-\* Add Prometheus application metrics
-
-
-
+## Jenkins Credentials
+
+Before running the pipeline, add these Jenkins secret-text credentials:
+
+| Credential ID | Purpose |
+|---|---|
+| `flask-mysql-password` | MySQL application-user password |
+| `flask-mysql-root-password` | MySQL root password |
+
+Jenkins injects these values at runtime. They are not stored in the repository.
+
+## Project Status
+
+- [x] Flask and MySQL application
+- [x] Docker Compose orchestration
+- [x] Persistent database storage
+- [x] Application and database health checks
+- [x] Multi-stage Dockerfile
+- [x] Six automated pytest tests
+- [x] Jenkins pipeline definition
+- [ ] Execute and verify the pipeline in local Jenkins
+- [ ] Configure GitHub integration
+- [ ] Add final screenshots
+
+## Security Practices
+
+- Secrets are stored outside source control.
+- MySQL is not published to the host network.
+- The application container runs as a non-root user.
+- Gunicorn serves production traffic.
+- User input is validated.
+- SQL values use parameterized queries.
+- Jenkins credentials are injected at runtime.
+- Health checks verify service availability.
+
+## Future Improvements
+
+- Add static analysis and dependency scanning
+- Add Docker image vulnerability scanning
+- Publish versioned images to a container registry
+- Add a reverse proxy and HTTPS
+- Deploy to a remote Linux server
+- Add automated rollback support
+- Add Prometheus application metrics

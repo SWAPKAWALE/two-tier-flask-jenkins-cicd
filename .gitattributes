@@ -1,0 +1,16 @@
+* text=auto
+
+# Linux and container files
+*.sh text eol=lf
+Dockerfile text eol=lf
+Jenkinsfile text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# Project source files
+*.py text eol=lf
+*.html text eol=lf
+*.txt text eol=lf
+.gitignore text eol=lf
+.dockerignore text eol=lf
+.env.example text eol=lf

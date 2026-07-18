@@ -214,9 +214,9 @@ Jenkins injects these values at runtime. They are not stored in the repository.
 - [x] Multi-stage Dockerfile
 - [x] Six automated pytest tests
 - [x] Jenkins pipeline definition
-- [ ] Execute and verify the pipeline in local Jenkins
-- [ ] Configure GitHub integration
-- [ ] Add final screenshots
+- [x] Execute and verify the pipeline in local Jenkins
+- [x] Configure Jenkins with the GitHub repository
+- [x] Add final screenshots
 
 ## Security Practices
 
@@ -238,3 +238,28 @@ Jenkins injects these values at runtime. They are not stored in the repository.
 - Deploy to a remote Linux server
 - Add automated rollback support
 - Add Prometheus application metrics
+## Screenshots
+
+### Successful Jenkins CI/CD Pipeline
+
+![Successful Jenkins pipeline](docs/screenshots/jenkins-pipeline-success.png)
+
+The Jenkins pipeline successfully completed source-code checkout, unit testing, Docker Compose validation, production image building, deployment, smoke testing, and post-build cleanup.
+
+### Jenkins Console Output
+
+![Jenkins console success](docs/screenshots/jenkins-console-success.png)
+
+The console output confirms that the complete CI/CD pipeline finished successfully.
+
+### Deployed Flask Application
+
+![Two-tier Flask application](docs/screenshots/flask-application.png)
+
+The Flask application is running on port 5000 and stores submitted messages persistently in the MySQL database.
+
+### Application Health and Containers
+
+![Application health and containers](docs/screenshots/health-and-containers.png)
+
+The `/health` endpoint confirms that the application is running and connected to MySQL. Both deployed containers report a healthy status.

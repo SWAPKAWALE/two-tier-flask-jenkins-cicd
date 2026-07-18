@@ -65,6 +65,12 @@ If the pipeline fails, Jenkins collects container status and recent logs for tro
 
 ```text
 two-tier-flask-jenkins-cicd/
+├── docs/
+│   └── screenshots/
+│       ├── flask-application.png
+│       ├── health-and-containers.png
+│       ├── jenkins-console-success.png
+│       └── jenkins-pipeline-success.png
 ├── templates/
 │   └── index.html
 ├── tests/
@@ -76,6 +82,7 @@ two-tier-flask-jenkins-cicd/
 ├── app.py
 ├── compose.yaml
 ├── Dockerfile
+├── Dockerfile.jenkins
 ├── entrypoint.sh
 ├── Jenkinsfile
 ├── requirements-dev.txt
@@ -238,6 +245,7 @@ Jenkins injects these values at runtime. They are not stored in the repository.
 - Deploy to a remote Linux server
 - Add automated rollback support
 - Add Prometheus application metrics
+
 ## Screenshots
 
 ### Successful Jenkins CI/CD Pipeline
